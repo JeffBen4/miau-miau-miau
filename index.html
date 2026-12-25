@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>¡Tienes un regalo sorpresa!</title>
+    <!-- Metadatos Open Graph para una vista previa bonita al compartir en WhatsApp -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="¡Tienes un regalo sorpresa! 🎁">
+    <meta property="og:description" content="Toca el regalo para descubrir lo que hay adentro... ✨">
+    <meta property="og:image" content="https://placehold.co/1200x630/ffe4e6/be123c?text=%C2%A1Tienes+un+regalo+sorpresa!">
+    <meta name="theme-color" content="#ffe4e6">
+    <!-- Tailwind CSS para estilos responsivos y modernos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuentes de Google: Playfair Display para elegancia e Inter para legibilidad -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Configuración de tipografías y fondo festivo inicial */
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            background: linear-gradient(135deg, #fff5eb 0%, #ffe4e6 50%, #fef3c7 100%);
+            min-height: 100vh;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            transition: background 0.7s ease;
+        }
+
+        /* Fondos dinámicos según rareza (estilo cofre de Clash Royale) */
+        body.rarity-common {
+            background: linear-gradient(135deg, #f0f9ff 0%, #cbd5e1 55%, #e2e8f0 100%);
+        }
+        body.rarity-rare {
+            background: linear-gradient(135deg, #fff7ed 0%, #fdba74 55%, #fef3c7 100%);
+        }
+        body.rarity-epic {
+            background: linear-gradient(135deg, #faf5ff 0%, #d8b4fe 55%, #f5d0fe 100%);
+        }
+        body.rarity-legendary {
+            background: linear-gradient(135deg, #fef08a 0%, #fbcfe8 30%, #a5f3fc 65%, #ddd6fe 100%);
+            background-size: 300% 300%;
+            animation: rainbow-bg 5s ease infinite;
+        }
+
+        @keyframes rainbow-bg {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Halo de luz y rayos giratorios detrás de la caja */
+        #rarity-glow {
+            position: absolute;
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            filter: blur(46px);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.6s ease;
+            z-index: 0;
+        }
+
+        #legendary-rays {
+            position: absolute;
+            width: 440px;
+            height: 440px;
+            max-width: 95vw;
+            max-height: 95vw;
+            border-radius: 50%;
+            background: repeating-conic-gradient(
+                from 0deg,
+                rgba(255, 255, 255, 0.65) 0deg 14deg,
+                rgba(255, 255, 255, 0) 14deg 30deg
+            );
+            opacity: 0;
+            pointer-events: none;
+            z-index: 0;
+            transition: opacity 0.6s ease;
+            animation: spin-rays 12s linear infinite;
+            mask-image: radial-gradient(circle, black 30%, transparent 70%);
+            -webkit-mask-image: radial-gradient(circle, black 30%, transparent 70%);
+        }
+
+        @keyframes spin-rays {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Animación pop-in para cada frase y etiqueta de rareza */
+        @keyframes pop-in {
+            0% { opacity: 0; transform: scale(0.6) translateY(14px); }
+            65% { opacity: 1; transform: scale(1.08) translateY(-3px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .anim-pop-in {
+            animation: pop-in 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .font-serif-display {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Destellos sutiles en el fondo */
+        .bg-sparkle {
+            position: fixed;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.9) 0%, rgba(255,215,0,0) 70%);
+            pointer-events: none;
+            animation: twinkle var(--duration, 4s) ease-in-out infinite;
+            animation-delay: var(--delay, 0s);
+            z-index: 0;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 0.85; transform: scale(1.2); }
+        }
+
+        /* Contenedor principal de la caja de regalo */
+        .gift-wrapper {
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-origin: center bottom;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .gift-wrapper:hover:not(.is-opened) {
+            transform: scale(1.04) translateY(-4px);
+        }
+
+        /* Animaciones de vibración progresiva según el nivel de clics */
+        @keyframes shake-1 {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-4deg) scale(1.03); }
+            75% { transform: rotate(4deg) scale(1.03); }
+        }
+
+        @keyframes shake-2 {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            20% { transform: rotate(-7deg) scale(1.06); }
+            50% { transform: rotate(7deg) scale(1.06); }
+            80% { transform: rotate(-5deg) scale(1.04); }
+        }
+
+        @keyframes shake-3 {
+            0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+            15% { transform: translateY(-6px) rotate(-10deg) scale(1.08); }
+            35% { transform: translateY(-2px) rotate(10deg) scale(1.08); }
+            55% { transform: translateY(-6px) rotate(-8deg) scale(1.06); }
+            75% { transform: translateY(-2px) rotate(8deg) scale(1.06); }
+        }
+
+        @keyframes shake-4 {
+            0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+            10% { transform: translateY(-10px) rotate(-12deg) scale(1.12); }
+            30% { transform: translateY(-4px) rotate(12deg) scale(1.12); }
+            50% { transform: translateY(-12px) rotate(-10deg) scale(1.1); }
+            70% { transform: translateY(-4px) rotate(10deg) scale(1.1); }
+            90% { transform: translateY(-6px) rotate(-6deg) scale(1.05); }
+        }
+
+        .anim-shake-1 { animation: shake-1 0.35s ease-in-out; }
+        .anim-shake-2 { animation: shake-2 0.4s ease-in-out; }
+        .anim-shake-3 { animation: shake-3 0.45s ease-in-out; }
+        .anim-shake-4 { animation: shake-4 0.5s ease-in-out; }
+
+        /* Tapa y cuerpo de la caja al abrirse */
+        #gift-lid {
+            transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease;
+            transform-origin: center bottom;
+        }
+
+        .is-opened #gift-lid {
+            transform: translateY(-220px) rotate(-28deg) scale(0.9);
+            opacity: 0;
+        }
+
+        #gift-box-body {
+            transition: transform 0.6s ease, opacity 0.6s ease;
+        }
+
+        .is-opened #gift-box-body {
+            transform: translateY(30px) scale(0.85);
+            opacity: 0;
+        }
+
+        /* Tarjeta Polaroid revelada */
+        #reveal-card {
+            opacity: 0;
+            transform: translateY(40px) scale(0.8) rotate(-2deg);
+            pointer-events: none;
+            transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        #reveal-card.show {
+            opacity: 1;
+            transform: translateY(0) scale(1) rotate(0deg);
+            pointer-events: auto;
+        }
+
+        /* Partículas / chispas que saltan al hacer clic */
+        .click-particle {
+            position: fixed;
+            pointer-events: none;
+            font-size: 1.45rem;
+            z-index: 40;
+            animation: particle-fly 0.9s cubic-bezier(0.12, 0.8, 0.32, 1) forwards;
+        }
+
+        @keyframes particle-fly {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(0.5);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.25) rotate(var(--rot));
+            }
+        }
+
+        /* Lienzo para la lluvia de confeti */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center relative px-4 py-10">
+
+    <!-- Contenedor de destellos ambientales de fondo -->
+    <div id="ambient-sparkles" aria-hidden="true"></div>
+
+    <!-- Canvas para la lluvia de confeti multicolor y dorada -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Contenido principal centrado -->
+    <main class="relative z-10 w-full max-w-lg flex flex-col items-center justify-center text-center">
+
+        <!-- Encabezado inicial (se oculta suavemente al abrir el regalo) -->
+        <header id="intro-header" class="transition-all duration-500 mb-6 sm:mb-8">
+            <span class="inline-block px-3 py-1 mb-3 text-xs font-semibold tracking-wider uppercase text-rose-600 bg-rose-100/80 rounded-full border border-rose-200/60">
+                Un detalle especial
+            </span>
+            <h1 class="font-serif-display text-3xl sm:text-5xl font-bold text-rose-950 tracking-tight drop-shadow-sm">
+                ¡Tienes una sorpresa!
+            </h1>
+        </header>
+
+        <!-- Escenario del regalo -->
+        <div id="gift-stage" class="relative w-full flex flex-col items-center justify-center min-h-[300px] sm:min-h-[340px]">
+
+            <!-- Rayos giratorios legendarios y halo de luz detrás de la caja -->
+            <div id="legendary-rays" aria-hidden="true"></div>
+            <div id="rarity-glow" aria-hidden="true"></div>
+            
+            <!-- Caja de regalo interactiva en SVG -->
+            <button id="gift-button" type="button" aria-label="Haz clic en la caja de regalo para abrirla" class="gift-wrapper relative z-10 focus:outline-none">
+                <svg class="w-56 h-56 sm:w-64 sm:h-64 drop-shadow-2xl" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <!-- Degradados dinámicos que cambian según la rareza -->
+                        <linearGradient id="boxGrad" x1="40" y1="100" x2="200" y2="220" gradientUnits="userSpaceOnUse">
+                            <stop id="boxStop1" stop-color="#f43f5e"/>
+                            <stop id="boxStop2" offset="1" stop-color="#be123c"/>
+                        </linearGradient>
+                        <linearGradient id="lidGrad" x1="30" y1="68" x2="210" y2="112" gradientUnits="userSpaceOnUse">
+                            <stop id="lidStop1" stop-color="#fb7185"/>
+                            <stop id="lidStop2" offset="1" stop-color="#e11d48"/>
+                        </linearGradient>
+                        <linearGradient id="ribbonGrad" x1="100" y1="60" x2="140" y2="220" gradientUnits="userSpaceOnUse">
+                            <stop id="ribbonStop1" stop-color="#fde047"/>
+                            <stop id="ribbonStop2" offset="0.5" stop-color="#f59e0b"/>
+                            <stop id="ribbonStop3" offset="1" stop-color="#d97706"/>
+                        </linearGradient>
+                        <linearGradient id="bowLeft" x1="65" y1="25" x2="120" y2="75" gradientUnits="userSpaceOnUse">
+                            <stop id="bowLeftStop1" stop-color="#fef08a"/>
+                            <stop id="bowLeftStop2" offset="1" stop-color="#f59e0b"/>
+                        </linearGradient>
+                        <linearGradient id="bowRight" x1="175" y1="25" x2="120" y2="75" gradientUnits="userSpaceOnUse">
+                            <stop id="bowRightStop1" stop-color="#fde047"/>
+                            <stop id="bowRightStop2" offset="1" stop-color="#d97706"/>
+                        </linearGradient>
+                    </defs>
+
+                    <!-- Sombra en el suelo -->
+                    <ellipse cx="120" cy="218" rx="76" ry="12" fill="#881337" fill-opacity="0.16"/>
+
+                    <!-- Cuerpo de la caja -->
+                    <g id="gift-box-body">
+                        <rect x="44" y="108" width="152" height="106" rx="14" fill="url(#boxGrad)"/>
+                        <!-- Sombra interior bajo la tapa -->
+                        <rect x="44" y="108" width="152" height="14" fill="#881337" fill-opacity="0.22"/>
+                        <!-- Cinta vertical -->
+                        <rect x="104" y="108" width="32" height="106" fill="url(#ribbonGrad)"/>
+                        <!-- Brillo sutil lateral -->
+                        <rect x="54" y="124" width="8" height="72" rx="4" fill="white" fill-opacity="0.18"/>
+                    </g>
+
+                    <!-- Tapa y moño (se elevan al abrirse) -->
+                    <g id="gift-lid">
+                        <!-- Lazo izquierdo -->
+                        <path id="bow-left-path" d="M120 72 C102 28, 52 24, 62 56 C68 74, 102 76, 120 72Z" fill="url(#bowLeft)" stroke="#d97706" stroke-width="2"/>
+                        <!-- Lazo derecho -->
+                        <path id="bow-right-path" d="M120 72 C138 28, 188 24, 178 56 C172 74, 138 76, 120 72Z" fill="url(#bowRight)" stroke="#d97706" stroke-width="2"/>
+                        <!-- Nudo central del moño -->
+                        <rect id="bow-knot" x="107" y="54" width="26" height="24" rx="8" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
+                        <!-- Cuerpo de la tapa -->
+                        <rect x="34" y="72" width="172" height="40" rx="10" fill="url(#lidGrad)"/>
+                        <!-- Cinta vertical en la tapa -->
+                        <rect x="104" y="72" width="32" height="40" fill="url(#ribbonGrad)"/>
+                        <!-- Brillo superior de la tapa -->
+                        <rect x="46" y="78" width="44" height="6" rx="3" fill="white" fill-opacity="0.32"/>
+                    </g>
+                </svg>
+            </button>
+
+            <!-- Tarjeta tipo Polaroid que se revela al abrir el regalo -->
+            <div id="reveal-card" class="absolute inset-x-0 top-0 mx-auto w-full max-w-[330px] sm:max-w-[370px] bg-white p-4 pb-6 rounded-2xl shadow-2xl border border-amber-100/80">
+                <div class="relative overflow-hidden rounded-xl bg-rose-50 aspect-[4/3] flex items-center justify-center shadow-inner">
+                    <!-- CAMBIA ESTA URL AQUÍ si deseas mostrar otra imagen -->
+                    <img 
+                        id="surprise-image"
+                        src="https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Neeko_10.jpg"
+                        alt="Star Guardian Neeko con la rana Towa - Regalo sorpresa"
+                        class="w-full h-full object-cover object-top transition-transform duration-700 hover:scale-105"
+                        onerror="this.onerror=null; this.src='https://placehold.co/800x600/ffe4e6/be123c?text=Regalo+Sorpresa';"
+                    />
+                </div>
+
+                <!-- Mensaje editable debajo de la foto -->
+                <div class="mt-4 px-2">
+                    <p id="surprise-message" contenteditable="true" spellcheck="false" title="Haz clic para editar este mensaje" class="font-serif-display text-lg sm:text-xl text-rose-950 font-medium leading-snug transition-colors">
+                <!-- Mensaje estático debajo de la foto -->
+                <div class="mt-4 px-2">
+                    <p id="surprise-message" class="font-serif-display text-lg sm:text-xl text-rose-950 font-medium leading-snug">
+                        feli navidad ;v
+                    </p>
+                </div>
+
+                <!-- Botón para cerrar y volver a empezar la animación -->
+                <button id="reset-button" type="button" class="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium shadow-md hover:shadow-lg transition-all active:scale-95">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    <span>Volver a abrir el regalo</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Área de rareza, frase e indicador de clics -->
+        <footer id="progress-area" class="transition-all duration-500 mt-4 flex flex-col items-center gap-3 relative z-10">
+            <!-- Etiqueta de rareza estilo Clash Royale -->
+            <span id="rarity-badge" class="hidden px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest shadow-sm border transition-all duration-300">
+            </span>
+
+            <!-- Frase dinámica de cada clic -->
+            <p id="hint-text" class="text-rose-800/90 font-serif-display font-bold text-xl sm:text-3xl leading-tight min-h-[2.4rem] px-2 transition-colors">
+                Haz clic en el regalo para abrirlo
+            </p>
+            
+            <!-- Indicador de 5 puntos -->
+            <div class="flex items-center gap-2.5" role="status" aria-label="Progreso para abrir el regalo">
+                <span class="progress-dot w-3.5 h-3.5 rounded-full bg-rose-200 border border-rose-300 transition-all duration-300"></span>
+                <span class="progress-dot w-3.5 h-3.5 rounded-full bg-rose-200 border border-rose-300 transition-all duration-300"></span>
+                <span class="progress-dot w-3.5 h-3.5 rounded-full bg-rose-200 border border-rose-300 transition-all duration-300"></span>
+                <span class="progress-dot w-3.5 h-3.5 rounded-full bg-rose-200 border border-rose-300 transition-all duration-300"></span>
+                <span class="progress-dot w-3.5 h-3.5 rounded-full bg-rose-200 border border-rose-300 transition-all duration-300"></span>
+            </div>
+
+            <span id="counter-label" class="text-xs font-semibold tracking-wide text-rose-600/80 uppercase">
+                0 / 5 clics
+            </span>
+        </footer>
+
+    </main>
+
+    <script>
+        (function () {
+            const TOTAL_CLICKS = 5;
+            let clickCount = 0;
+            let isOpened = false;
+
+            // Referencias del DOM
+            const giftButton = document.getElementById('gift-button');
+            const revealCard = document.getElementById('reveal-card');
+            const introHeader = document.getElementById('intro-header');
+            const progressArea = document.getElementById('progress-area');
+            const hintText = document.getElementById('hint-text');
+            const counterLabel = document.getElementById('counter-label');
+            const rarityBadge = document.getElementById('rarity-badge');
+            const rarityGlow = document.getElementById('rarity-glow');
+            const legendaryRays = document.getElementById('legendary-rays');
+            const dots = document.querySelectorAll('.progress-dot');
+            const resetButton = document.getElementById('reset-button');
+            const confettiCanvas = document.getElementById('confetti-canvas');
+            const ctx = confettiCanvas.getContext('2d');
+
+            // Referencias de color del SVG de la caja de regalo
+            const boxStop1 = document.getElementById('boxStop1');
+            const boxStop2 = document.getElementById('boxStop2');
+            const lidStop1 = document.getElementById('lidStop1');
+            const lidStop2 = document.getElementById('lidStop2');
+            const ribbonStop1 = document.getElementById('ribbonStop1');
+            const ribbonStop2 = document.getElementById('ribbonStop2');
+            const ribbonStop3 = document.getElementById('ribbonStop3');
+            const bowLeftStop1 = document.getElementById('bowLeftStop1');
+            const bowLeftStop2 = document.getElementById('bowLeftStop2');
+            const bowRightStop1 = document.getElementById('bowRightStop1');
+            const bowRightStop2 = document.getElementById('bowRightStop2');
+            const bowKnot = document.getElementById('bow-knot');
+            const bowLeftPath = document.getElementById('bow-left-path');
+            const bowRightPath = document.getElementById('bow-right-path');
+
+            // Configuración de rarezas estilo Clash Royale (estado inicial + 4 clics de frases)
+            const rarityStages = [
+                {
+                    name: '',
+                    bodyClass: '',
+                    message: 'Haz clic en el regalo para abrirlo',
+                    textClass: 'text-rose-800/90',
+                    badgeClass: '',
+                    dotClass: 'bg-rose-500 border-rose-600',
+                    glowColor: 'transparent',
+                    showRays: false,
+                    particles: ['✨', '💖', '⭐', '🌸'],
+                    colors: {
+                        box: ['#f43f5e', '#be123c'],
+                        lid: ['#fb7185', '#e11d48'],
+                        ribbon: ['#fde047', '#f59e0b', '#d97706'],
+                        knot: '#fbbf24',
+                        stroke: '#b45309'
+                    }
+                },
+                {
+                    name: 'COMÚN',
+                    bodyClass: 'rarity-common',
+                    message: 'mi bombo',
+                    textClass: 'text-sky-900',
+                    badgeClass: 'bg-sky-100 text-sky-800 border-sky-300',
+                    dotClass: 'bg-sky-500 border-sky-600',
+                    glowColor: 'rgba(56, 189, 248, 0.55)',
+                    showRays: false,
+                    particles: ['✨', '💎', '❄️', '⭐'],
+                    colors: {
+                        box: ['#38bdf8', '#475569'],
+                        lid: ['#7dd3fc', '#64748b'],
+                        ribbon: ['#f8fafc', '#cbd5e1', '#94a3b8'],
+                        knot: '#e2e8f0',
+                        stroke: '#475569'
+                    }
+                },
+                {
+                    name: 'ESPECIAL',
+                    bodyClass: 'rarity-rare',
+                    message: 'porque tu eres el six de mi seven',
+                    textClass: 'text-orange-900',
+                    badgeClass: 'bg-orange-100 text-orange-800 border-orange-300',
+                    dotClass: 'bg-orange-500 border-orange-600',
+                    glowColor: 'rgba(249, 115, 22, 0.6)',
+                    showRays: false,
+                    particles: ['🔥', '✨', '🧡', '⭐'],
+                    colors: {
+                        box: ['#fb923c', '#c2410c'],
+                        lid: ['#fdba74', '#ea580c'],
+                        ribbon: ['#fef08a', '#facc15', '#fff7ed'],
+                        knot: '#fde047',
+                        stroke: '#b45309'
+                    }
+                },
+                {
+                    name: 'ÉPICA',
+                    bodyClass: 'rarity-epic',
+                    message: 'un cafesito riquito riquito',
+                    textClass: 'text-purple-950',
+                    badgeClass: 'bg-purple-100 text-purple-800 border-purple-300',
+                    dotClass: 'bg-purple-600 border-purple-700',
+                    glowColor: 'rgba(168, 85, 247, 0.68)',
+                    showRays: false,
+                    particles: ['💜', '☕', '✨', '🔮'],
+                    colors: {
+                        box: ['#a855f7', '#581c87'],
+                        lid: ['#c084fc', '#7e22ce'],
+                        ribbon: ['#fde047', '#f472b6', '#e879f9'],
+                        knot: '#f9a8d4',
+                        stroke: '#701a75'
+                    }
+                },
+                {
+                    name: 'LEGENDARIA',
+                    bodyClass: 'rarity-legendary',
+                    message: 'miau miau miau',
+                    textClass: 'text-transparent bg-clip-text bg-gradient-to-r from-amber-500 via-pink-500 to-cyan-500',
+                    badgeClass: 'bg-gradient-to-r from-amber-200 via-pink-200 to-cyan-200 text-slate-900 border-amber-400',
+                    dotClass: 'bg-amber-400 border-amber-500',
+                    glowColor: 'rgba(251, 191, 36, 0.9)',
+                    showRays: true,
+                    particles: ['🌈', '👑', '🐾', '✨', '💎', '⭐'],
+                    colors: {
+                        box: ['#fde047', '#ec4899'],
+                        lid: ['#67e8f9', '#a78bfa'],
+                        ribbon: ['#fef9c3', '#f472b6', '#38bdf8'],
+                        knot: '#fde047',
+                        stroke: '#d97706'
+                    }
+                }
+            ];
+
+            /**
+             * Aplica el tema visual de la rareza actual (fondo, caja, halo, rayos y etiqueta).
+             */
+            function applyRarityTheme(stageIndex) {
+                const stage = rarityStages[Math.min(stageIndex, rarityStages.length - 1)];
+
+                // Fondo dinámico
+                document.body.classList.remove('rarity-common', 'rarity-rare', 'rarity-epic', 'rarity-legendary');
+                if (stage.bodyClass) {
+                    document.body.classList.add(stage.bodyClass);
+                }
+
+                // Colores del SVG de la caja
+                boxStop1.setAttribute('stop-color', stage.colors.box[0]);
+                boxStop2.setAttribute('stop-color', stage.colors.box[1]);
+                lidStop1.setAttribute('stop-color', stage.colors.lid[0]);
+                lidStop2.setAttribute('stop-color', stage.colors.lid[1]);
+                ribbonStop1.setAttribute('stop-color', stage.colors.ribbon[0]);
+                ribbonStop2.setAttribute('stop-color', stage.colors.ribbon[1]);
+                ribbonStop3.setAttribute('stop-color', stage.colors.ribbon[2]);
+                bowLeftStop1.setAttribute('stop-color', stage.colors.ribbon[0]);
+                bowLeftStop2.setAttribute('stop-color', stage.colors.ribbon[2]);
+                bowRightStop1.setAttribute('stop-color', stage.colors.ribbon[1]);
+                bowRightStop2.setAttribute('stop-color', stage.colors.ribbon[2]);
+                bowKnot.setAttribute('fill', stage.colors.knot);
+                bowKnot.setAttribute('stroke', stage.colors.stroke);
+                bowLeftPath.setAttribute('stroke', stage.colors.stroke);
+                bowRightPath.setAttribute('stroke', stage.colors.stroke);
+
+                // Halo de luz y rayos giratorios legendarios
+                if (stageIndex > 0) {
+                    rarityGlow.style.background = `radial-gradient(circle, ${stage.glowColor} 0%, transparent 72%)`;
+                    rarityGlow.style.opacity = '1';
+                } else {
+                    rarityGlow.style.opacity = '0';
+                }
+                legendaryRays.style.opacity = stage.showRays ? '0.95' : '0';
+
+                // Etiqueta de rareza
+                if (stage.name) {
+                    rarityBadge.textContent = stage.name;
+                    rarityBadge.className = `inline-block px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest shadow-sm border transition-all duration-300 anim-pop-in ${stage.badgeClass}`;
+                } else {
+                    rarityBadge.className = 'hidden';
+                }
+            }
+
+            /**
+             * Crea destellos suaves y cálidos en el fondo para un ambiente festivo.
+             */
+            function createAmbientSparkles() {
+                const container = document.getElementById('ambient-sparkles');
+                const count = 24;
+                for (let i = 0; i < count; i++) {
+                    const sparkle = document.createElement('div');
+                    sparkle.className = 'bg-sparkle';
+                    const size = Math.random() * 14 + 6;
+                    sparkle.style.width = `${size}px`;
+                    sparkle.style.height = `${size}px`;
+                    sparkle.style.left = `${Math.random() * 100}vw`;
+                    sparkle.style.top = `${Math.random() * 100}vh`;
+                    sparkle.style.setProperty('--duration', `${Math.random() * 3 + 2.5}s`);
+                    sparkle.style.setProperty('--delay', `${Math.random() * 4}s`);
+                    container.appendChild(sparkle);
+                }
+            }
+
+            /**
+             * Lanza pequeñas chispas y emojis alrededor del regalo en cada clic.
+             */
+            function spawnClickParticles(originX, originY, amount, symbols) {
+                const list = symbols || ['✨', '💖', '⭐', '🎉'];
+                for (let i = 0; i < amount; i++) {
+                    const el = document.createElement('span');
+                    el.className = 'click-particle';
+                    el.textContent = list[Math.floor(Math.random() * list.length)];
+                    
+                    const angle = Math.random() * Math.PI * 2;
+                    const distance = Math.random() * 115 + 55;
+                    const tx = Math.cos(angle) * distance;
+                    const ty = Math.sin(angle) * distance - 40;
+                    const rot = (Math.random() - 0.5) * 160;
+
+                    el.style.left = `${originX}px`;
+                    el.style.top = `${originY}px`;
+                    el.style.setProperty('--tx', `${tx}px`);
+                    el.style.setProperty('--ty', `${ty}px`);
+                    el.style.setProperty('--rot', `${rot}deg`);
+
+                    document.body.appendChild(el);
+                    setTimeout(() => el.remove(), 950);
+                }
+            }
+
+            /**
+             * Actualiza los puntos indicadores y la frase actual con animación pop-in.
+             */
+            function updateProgressUI() {
+                const stage = rarityStages[Math.min(clickCount, rarityStages.length - 1)];
+
+                dots.forEach((dot, idx) => {
+                    dot.className = 'progress-dot w-3.5 h-3.5 rounded-full border transition-all duration-300';
+                    if (idx < clickCount) {
+                        const dotStage = rarityStages[Math.min(idx + 1, rarityStages.length - 1)];
+                        dot.classList.add(...dotStage.dotClass.split(' '), 'scale-125', 'shadow-sm');
+                    } else {
+                        dot.classList.add('bg-white/75', 'border-slate-300');
+                    }
+                });
+
+                counterLabel.textContent = `${clickCount} / ${TOTAL_CLICKS} clics`;
+                hintText.textContent = stage.message;
+                hintText.className = `font-serif-display font-bold text-2xl sm:text-3xl leading-tight min-h-[2.4rem] px-2 transition-colors ${stage.textClass}`;
+
+                // Reiniciar animación pop-in
+                hintText.classList.remove('anim-pop-in');
+                void hintText.offsetWidth;
+                hintText.classList.add('anim-pop-in');
+            }
+
+            /**
+             * Maneja cada clic o toque sobre la caja de regalo.
+             */
+            function handleGiftClick() {
+                if (isOpened) return;
+
+                clickCount++;
+                const stage = rarityStages[Math.min(clickCount, rarityStages.length - 1)];
+                const rect = giftButton.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+
+                applyRarityTheme(clickCount);
+                spawnClickParticles(centerX, centerY, 8 + clickCount * 3, stage.particles);
+                updateProgressUI();
+
+                // Reiniciar animación de vibración
+                giftButton.classList.remove('anim-shake-1', 'anim-shake-2', 'anim-shake-3', 'anim-shake-4');
+                void giftButton.offsetWidth;
+
+                if (clickCount < TOTAL_CLICKS) {
+                    giftButton.classList.add(`anim-shake-${clickCount}`);
+                } else {
+                    openGift();
+                }
+            }
+
+            /**
+             * Abre el regalo en el quinto clic, lanza confeti y muestra la tarjeta Polaroid.
+             */
+            function openGift() {
+                isOpened = true;
+                giftButton.classList.add('is-opened');
+                giftButton.style.pointerEvents = 'none';
+
+                introHeader.style.opacity = '0';
+                introHeader.style.transform = 'translateY(-16px)';
+                progressArea.style.opacity = '0';
+                progressArea.style.transform = 'translateY(16px)';
+
+                launchConfetti();
+
+                setTimeout(() => {
+                    revealCard.classList.add('show');
+                }, 260);
+            }
+
+            /**
+             * Reinicia el regalo al estado inicial (0 clics) para volver a jugarlo.
+             */
+            function resetGift() {
+                isOpened = false;
+                clickCount = 0;
+
+                revealCard.classList.remove('show');
+                stopConfetti();
+
+                setTimeout(() => {
+                    giftButton.classList.remove('is-opened', 'anim-shake-1', 'anim-shake-2', 'anim-shake-3', 'anim-shake-4');
+                    giftButton.style.pointerEvents = 'auto';
+
+                    introHeader.style.opacity = '1';
+                    introHeader.style.transform = 'translateY(0)';
+                    progressArea.style.opacity = '1';
+                    progressArea.style.transform = 'translateY(0)';
+
+                    applyRarityTheme(0);
+                    updateProgressUI();
+                }, 320);
+            }
+
+            // Eventos principales
+            giftButton.addEventListener('click', handleGiftClick);
+            resetButton.addEventListener('click', resetGift);
+
+            /* =========================================================
+             * SISTEMA DE CONFETI MULTICOLOR Y DORADO EN CANVAS
+             * ========================================================= */
+            let confettiPieces = [];
+            let confettiAnimationId = null;
+
+            function resizeCanvas() {
+                confettiCanvas.width = window.innerWidth;
+                confettiCanvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            function launchConfetti() {
+                const colors = ['#f43f5e', '#fbbf24', '#fde047', '#34d399', '#38bdf8', '#a855f7', '#fb7185', '#f59e0b', '#fcd34d'];
+                confettiPieces = [];
+                const total = 240;
+
+                for (let i = 0; i < total; i++) {
+                    confettiPieces.push({
+                        x: Math.random() * confettiCanvas.width,
+                        y: Math.random() * -confettiCanvas.height * 0.6 - 20,
+                        w: Math.random() * 10 + 6,
+                        h: Math.random() * 6 + 4,
+                        color: colors[Math.floor(Math.random() * colors.length)],
+                        speedX: (Math.random() - 0.5) * 4,
+                        speedY: Math.random() * 4 + 2.5,
+                        angle: Math.random() * 360,
+                        spin: (Math.random() - 0.5) * 10
+                    });
+                }
+
+                if (confettiAnimationId) cancelAnimationFrame(confettiAnimationId);
+                animateConfetti();
+            }
+
+            function animateConfetti() {
+                ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+                let activeCount = 0;
+                for (let i = 0; i < confettiPieces.length; i++) {
+                    const p = confettiPieces[i];
+                    p.x += p.speedX;
+                    p.y += p.speedY;
+                    p.angle += p.spin;
+                    p.speedY += 0.03;
+
+                    if (p.y < confettiCanvas.height + 30) {
+                        activeCount++;
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate((p.angle * Math.PI) / 180);
+                        ctx.fillStyle = p.color;
+                        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                        ctx.restore();
+                    }
+                }
+
+                if (activeCount > 0) {
+                    confettiAnimationId = requestAnimationFrame(animateConfetti);
+                } else {
+                    ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                }
+            }
+
+            function stopConfetti() {
+                if (confettiAnimationId) {
+                    cancelAnimationFrame(confettiAnimationId);
+                    confettiAnimationId = null;
+                }
+                confettiPieces = [];
+                ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            }
+
+            // Iniciar destellos ambientales al cargar
+            window.addEventListener('load', createAmbientSparkles);
+        })();
+    </script>
+</body>
+</html>
